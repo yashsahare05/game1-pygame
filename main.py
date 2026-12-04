@@ -25,12 +25,21 @@ playerY= 480   # position y
 playerSpeed = 0
 
 # Enemy
-EnemyImg = pygame.image.load("./assets/actors/enemy.png")
-EnemyImg = pygame.transform.scale(EnemyImg, (60, 70))  # resizing
-EnemyX= random.randint(100, 700)   # position x
-EnemyY= random.randint(50, 150)    # position y
-EnemySpeed_x = 0.3
-EnemySpeed_y = 40
+Image = pygame.image.load("./assets/actors/enemy.png")
+Image = pygame.transform.scale(Image, (60, 70))  # resizing
+EnemyImg = []
+EnemyX= []
+EnemyY= []
+EnemySpeed_x = []
+EnemySpeed_y = []
+num_of_enemies = 6
+
+for i in range(num_of_enemies):
+    EnemyImg.append(Image)
+    EnemyX.append(random.randint(100, 700))    # position x
+    EnemyY.append(random.randint(50, 150))    # position y
+    EnemySpeed_x.append(0.3)
+    EnemySpeed_y.append(40)
 
 # Bullet
 BulletImg = pygame.image.load("./assets/actors/bullet.png")
@@ -46,8 +55,8 @@ score = 0
 def player(x, y):
     screen.blit(playerImg,(x, y))
 
-def Enemy(x, y):
-    screen.blit(EnemyImg,(x, y))
+def Enemy(x, y, i):
+    screen.blit(EnemyImg[i],(x, y))
 
 def fire_bullet(x, y):
     global BulletState
@@ -101,14 +110,25 @@ while running:
     # updating player position
     playerX += playerSpeed
 
-    # updating player position
-    if EnemyX < 0:
-        EnemySpeed_x = 0.3
-        EnemyY += EnemySpeed_y
-    elif EnemyX > 736:
-        EnemySpeed_x = -0.3
-        EnemyY += EnemySpeed_y
-    EnemyX += EnemySpeed_x
+    # updating enemy position
+    for i in range(num_of_enemies):
+        if EnemyX[i] < 0:
+            EnemySpeed_x[i] = 0.3
+            EnemyY[i] += EnemySpeed_y[i]
+        elif EnemyX[i] > 736:
+            EnemySpeed_x[i] = -0.3
+            EnemyY[i] += EnemySpeed_y[i]
+        EnemyX[i] += EnemySpeed_x[i]
+        #collision
+        collision = isCollision(EnemyX[i], EnemyY[i], BulletX, BulletY)
+        if collision:
+            BulletX = 480
+            BulletState = "ready"
+            score += 1
+            print(score)
+            EnemyX[i] = random.randint(100, 700)  # position x
+            EnemyY[i] = random.randint(50, 150)
+        Enemy(EnemyX[i], EnemyY[i], i)
 
     # Bullet Movement
     if BulletY <= 0:
@@ -117,17 +137,10 @@ while running:
     if BulletState == "fire":
         fire_bullet(BulletX, BulletY)
         BulletY -= BulletSpeed_y
+    else:
+        BulletY = 480
 
-    collision = isCollision(EnemyX, EnemyY, BulletX, BulletY)
-    if collision:
-        BulletX = 480
-        BulletState = "ready"
-        score += 1
-        print(score)
-        EnemyX = random.randint(100, 700)  # position x
-        EnemyY = random.randint(50, 150)
 
-    Enemy(EnemyX, EnemyY)
     player(playerX, playerY)
 
     pygame.display.update()
