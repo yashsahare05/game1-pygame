@@ -50,7 +50,15 @@ BulletSpeed_x = 0
 BulletSpeed_y = 1
 BulletState = "ready"
 
-score = 0
+# Score Counter
+score_value = 0
+font = pygame.font.Font("freesansbold.ttf", 32)
+textX = 20
+textY = 20
+
+def showScore(x,y):
+    score = font.render("Score: "+str(score_value), True, (0, 225, 0))
+    screen.blit(score, (x, y))
 
 def player(x, y):
     screen.blit(playerImg,(x, y))
@@ -124,8 +132,7 @@ while running:
         if collision:
             BulletX = 480
             BulletState = "ready"
-            score += 1
-            print(score)
+            score_value += 1
             EnemyX[i] = random.randint(100, 700)  # position x
             EnemyY[i] = random.randint(50, 150)
         Enemy(EnemyX[i], EnemyY[i], i)
@@ -142,5 +149,5 @@ while running:
 
 
     player(playerX, playerY)
-
+    showScore(textX,textY)
     pygame.display.update()
