@@ -1,6 +1,8 @@
 import pygame
 import random
 import math
+from pygame import mixer
+
 #initialize the pygame
 pygame.init()
 
@@ -16,6 +18,10 @@ pygame.display.set_icon(icon)
 background = pygame.image.load("./assets/background/backdrop.jpg")
 background = pygame.transform.rotate(background, 90)
 background = pygame.transform.scale(background, (800, 600))
+
+# Background Sound
+mixer.music.load("./assets/sounds/bgm.mp3")
+mixer.music.play(-1)
 
 # Player
 playerImg = pygame.image.load("./assets/actors/player.png")
@@ -55,6 +61,14 @@ score_value = 0
 font = pygame.font.Font("freesansbold.ttf", 32)
 textX = 20
 textY = 20
+
+#game over text
+over_font = pygame.font.Font("freesansbold.ttf", 64)
+
+
+def game_over_text():
+    over_text = over_font.render("GAME OVER", True, (100, 255, 100))
+    screen.blit(over_text,(200, 250))
 
 def showScore(x,y):
     score = font.render("Score: "+str(score_value), True, (0, 225, 0))
@@ -98,6 +112,7 @@ while running:
                 if BulletState == "ready":
                     # Getting the current position of the player
                     BulletX = playerX
+                    mixer.Sound("./assets/sounds/shoot.mp3").play()
                     fire_bullet(BulletX, BulletY)
 
     # if keystroke is pressed check whether its right or left
@@ -120,6 +135,13 @@ while running:
 
     # updating enemy position
     for i in range(num_of_enemies):
+        #Game Over
+        if EnemyY[i]> 400:
+            for j in range(num_of_enemies):
+                EnemyY[j] = 2000
+            game_over_text()
+            break
+
         if EnemyX[i] < 0:
             EnemySpeed_x[i] = 0.3
             EnemyY[i] += EnemySpeed_y[i]
@@ -130,6 +152,8 @@ while running:
         #collision
         collision = isCollision(EnemyX[i], EnemyY[i], BulletX, BulletY)
         if collision:
+            mixer.Sound("./assets/sounds/explosion.mp3").play()
+            fire_bullet(BulletX, BulletY)
             BulletX = 480
             BulletState = "ready"
             score_value += 1
