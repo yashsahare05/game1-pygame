@@ -1,5 +1,6 @@
 import pygame
 import random
+import math
 #initialize the pygame
 pygame.init()
 
@@ -40,6 +41,8 @@ BulletSpeed_x = 0
 BulletSpeed_y = 1
 BulletState = "ready"
 
+score = 0
+
 def player(x, y):
     screen.blit(playerImg,(x, y))
 
@@ -50,6 +53,14 @@ def fire_bullet(x, y):
     global BulletState
     BulletState = "fire"
     screen.blit(BulletImg,(x+28, y))
+
+# collision logic function with distance formula
+def isCollision(enemyX,enemyY,bulletX,bulletY):
+    distance = math.sqrt((math.pow(enemyX-bulletX,2)+math.pow(enemyY-bulletY,2)))
+    if distance < 27:
+        return True
+    else:
+        return False
 
 
 #game loop
@@ -66,18 +77,19 @@ while running:
             running = False
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE and BulletState == "ready":
-                # Getting the current position of the player
-                BulletX = playerX
-                fire_bullet(BulletX, BulletY)
+            if event.key == pygame.K_SPACE:
+                if BulletState == "ready":
+                    # Getting the current position of the player
+                    BulletX = playerX
+                    fire_bullet(BulletX, BulletY)
 
-        # if keystroke is pressed check whether its right or left
-        if pygame.key.get_pressed()[pygame.K_LEFT] or pygame.key.get_pressed()[pygame.K_a]:
-            playerSpeed = -0.5
-        elif pygame.key.get_pressed()[pygame.K_RIGHT] or pygame.key.get_pressed()[pygame.K_d]:
-            playerSpeed = 0.5
-        else:
-            playerSpeed = 0
+    # if keystroke is pressed check whether its right or left
+    if pygame.key.get_pressed()[pygame.K_LEFT] or pygame.key.get_pressed()[pygame.K_a]:
+        playerSpeed = -0.5
+    elif pygame.key.get_pressed()[pygame.K_RIGHT] or pygame.key.get_pressed()[pygame.K_d]:
+        playerSpeed = 0.5
+    else:
+        playerSpeed = 0
 
 
 
@@ -88,7 +100,6 @@ while running:
         playerX = 736
     # updating player position
     playerX += playerSpeed
-    player(playerX,playerY)
 
     # updating player position
     if EnemyX < 0:
@@ -98,7 +109,6 @@ while running:
         EnemySpeed_x = -0.3
         EnemyY += EnemySpeed_y
     EnemyX += EnemySpeed_x
-    Enemy(EnemyX, EnemyY)
 
     # Bullet Movement
     if BulletY <= 0:
@@ -108,5 +118,16 @@ while running:
         fire_bullet(BulletX, BulletY)
         BulletY -= BulletSpeed_y
 
+    collision = isCollision(EnemyX, EnemyY, BulletX, BulletY)
+    if collision:
+        BulletX = 480
+        BulletState = "ready"
+        score += 1
+        print(score)
+        EnemyX = random.randint(100, 700)  # position x
+        EnemyY = random.randint(50, 150)
+
+    Enemy(EnemyX, EnemyY)
+    player(playerX, playerY)
 
     pygame.display.update()
